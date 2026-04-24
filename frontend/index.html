@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BFHL Graph Explorer | Bajaj Finserv</title>
+  <meta name="description" content="Interactive graph hierarchy explorer for BFHL coding challenge. Submit edge data and visualize tree structures, cycle detection, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#grad)" stroke-width="2" fill="none"/>
+            <circle cx="14" cy="14" r="4" fill="url(#grad)"/>
+            <path d="M14 2V14M26 8L14 14M2 8L14 14M14 14L14 26M14 14L26 20M14 14L2 20" stroke="url(#grad)" stroke-width="1.5" opacity="0.5"/>
+            <defs>
+              <linearGradient id="grad" x1="2" y1="2" x2="26" y2="26">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">BFHL <span class="logo-accent">Graph Explorer</span></span>
+      </div>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        API Live
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ── Input Panel ── -->
+    <section class="panel input-panel glass-card">
+      <div class="panel-header">
+        <h1 class="panel-title">
+          <span class="title-icon">⬡</span>
+          Graph Input
+        </h1>
+        <p class="panel-subtitle">Paste a JSON array of edge strings (e.g. <code>["A->B","B->C"]</code>)</p>
+      </div>
+
+      <div class="input-area">
+        <label class="input-label" for="edgeInput">Edge Data</label>
+        <div class="textarea-wrapper">
+          <textarea
+            id="edgeInput"
+            class="edge-textarea"
+            rows="6"
+            placeholder='["A->B", "A->C", "B->D", "C->D", "E->F"]'
+            spellcheck="false"
+          ></textarea>
+          <button class="clear-btn" id="clearBtn" title="Clear">✕</button>
+        </div>
+        <div class="input-hints">
+          <button class="hint-btn" onclick="loadExample('simple')">Simple Tree</button>
+          <button class="hint-btn" onclick="loadExample('cycle')">With Cycle</button>
+          <button class="hint-btn" onclick="loadExample('complex')">Complex</button>
+          <button class="hint-btn" onclick="loadExample('invalid')">With Errors</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="submit-btn" id="submitBtn">
+          <span class="btn-icon">▶</span>
+          <span class="btn-text">Submit</span>
+          <span class="btn-loader" id="btnLoader">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+        <div class="status-chip" id="statusChip"></div>
+      </div>
+    </section>
+
+    <!-- ── Results Panel ── -->
+    <section class="results-section" id="resultsSection" style="display:none">
+
+      <!-- Summary Cards -->
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <!-- Hierarchies (Trees & Cycles) -->
+      <div class="result-block" id="hierarchiesBlock">
+        <div class="block-header">
+          <h2 class="block-title">
+            <span class="block-icon tree-icon">🌳</span>
+            Hierarchies
+          </h2>
+          <span class="block-count" id="hierarchiesCount"></span>
+        </div>
+        <div class="hierarchies-grid" id="hierarchiesGrid"></div>
+      </div>
+
+      <!-- Invalid Entries -->
+      <div class="result-block" id="invalidBlock">
+        <div class="block-header">
+          <h2 class="block-title">
+            <span class="block-icon">⚠️</span>
+            Invalid Entries
+          </h2>
+          <span class="block-count error-count" id="invalidCount"></span>
+        </div>
+        <div class="tag-list" id="invalidList"></div>
+      </div>
+
+      <!-- Duplicate Edges -->
+      <div class="result-block" id="duplicateBlock">
+        <div class="block-header">
+          <h2 class="block-title">
+            <span class="block-icon">🔁</span>
+            Duplicate Edges
+          </h2>
+          <span class="block-count warn-count" id="duplicateCount"></span>
+        </div>
+        <div class="tag-list" id="duplicateList"></div>
+      </div>
+
+      <!-- Raw JSON -->
+      <div class="result-block">
+        <div class="block-header">
+          <h2 class="block-title">
+            <span class="block-icon">{ }</span>
+            Raw Response
+          </h2>
+          <button class="copy-btn" id="copyRaw">Copy</button>
+        </div>
+        <pre class="raw-json" id="rawJson"></pre>
+      </div>
+
+    </section>
+
+    <!-- ── Error Banner ── -->
+    <div class="error-banner" id="errorBanner" style="display:none">
+      <span class="error-icon">✕</span>
+      <div>
+        <strong>Request Failed</strong>
+        <p id="errorMsg"></p>
+      </div>
+      <button class="banner-close" onclick="dismissError()">✕</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
